@@ -3234,6 +3234,38 @@ html.light-mode .tv-vault text { fill: var(--text-color); }
 
 .dsv-tags { display: none; }
 
+/* Un artiste qui signe d'un autre nom : les deux sur la fiche. Le nom
+   d'artiste passe dessous, en petit, et la ligne de pratique descend
+   d'autant pour ne pas lui rentrer dedans. */
+.dsv-name em {
+    display: block;
+    margin-top: 0.15em;
+    font-style: normal;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.4em;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.72);
+}
+/* Un nom long — prénom et nom entiers — venait se poser sur la vignette
+   du coin, qui lui mangeait ses premières lettres. Ces noms-là portent
+   « est-long » : on les cale à droite de la vignette et on les passe
+   d'un cran plus petit, ce qui les fait tenir sur une ligne. */
+.dsv-name.est-long {
+    left: 36%;
+    font-size: clamp(1.15rem, 3.3vh, 1.95rem);
+    overflow-wrap: anywhere;
+}
+.dsv-card:has(.dsv-name.est-long) .dsv-practice {
+    top: calc(1.8rem + clamp(1.3rem, 3.6vh, 2.2rem));
+}
+/* Quand un nom d'artiste s'ajoute sous le nom, la ligne de pratique
+   descend d'un cran de plus. Le premier sélecteur n'est là que pour
+   passer devant la règle « est-long » juste au-dessus. */
+.dsv-card:has(.dsv-name.est-long em) .dsv-practice,
+.dsv-card:has(.dsv-name em) .dsv-practice {
+    top: calc(1.8rem + clamp(1.3rem, 3.6vh, 2.2rem) + clamp(0.95rem, 2.4vh, 1.5rem));
+}
+
 
 /* ---------- Fond du poste de surveillance ----------
    Deux colonnes de journal technique derrière les fiches, la trame de
@@ -4672,6 +4704,20 @@ body.fa-body {
     overflow-wrap: anywhere;
 }
 
+/* Le nom d'artiste, quand il y en a un : juste sous l'état civil, en
+   petit. Les deux noms se lisent d'un coup, sans se concurrencer. */
+.fa-nom:has(+ .fa-alias) { margin-bottom: 0.9rem; }
+.fa-alias {
+    margin: 0 0 clamp(2.4rem, 6vw, 5rem);
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(0.82rem, 1.5vw, 1rem);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #6b6b66;
+}
+.fa-alias b { color: #111; font-weight: 600; }
+
 /* ---------- Colonne de gauche + texte ---------- */
 .fa-entete {
     display: grid;
@@ -4775,6 +4821,7 @@ body.fa-body {
 @media (max-width: 760px) {
     .fa-entete { grid-template-columns: 1fr; gap: 2rem; }
     .fa-nom { align-items: flex-start; text-align: left; }
+    .fa-alias { text-align: left; }
     .fa-planche { grid-template-columns: repeat(2, 1fr); }
     .fa-planche figure { grid-column: span 1; }
     .fa-planche .fa-w7, .fa-planche .fa-w8, .fa-planche .fa-w12 { grid-column: span 2; }
@@ -5132,4 +5179,177 @@ body.fa-body {
 @media (max-width: 900px) {
     .main-feed .sec-head,
     .feed-section .sec-head { padding-top: 2.6rem; }
+}
+
+/* ====================================================================
+   PAGES TRAVAUX — TAILLE DES IMAGES ET CONFORT DE LECTURE
+   Ces pages (travaux/tom-lecointre.html et les autres) n'avaient
+   aucune règle de taille pour les images : une photo de 4000 pixels
+   de large s'affichait à 4000 pixels. D'où des images énormes, du
+   texte perdu entre elles, et une page qu'on lit en faisant défiler
+   pendant des kilomètres. On cadre tout ici, donc d'un coup pour
+   toutes les pages de la série.
+
+   SAUF celles qui ont leur propre direction artistique. La page de
+   Tom, par exemple, a sa feuille à elle (tom.css) et son écran de
+   terminal : si on lui imposait ces tailles, on casserait son
+   travail. Elle porte « tom-hub » sur le body, et on l'exclut.
+   Pour toute autre page dans ce cas, il suffit d'ajouter la classe
+   « da-propre » au body : les règles ci-dessous s'écartent.
+   ==================================================================== */
+
+/* Aucune image ne dépasse sa colonne, ni les deux tiers de la hauteur
+   de l'écran. C'est ce plafond qui change tout : on voit l'image
+   entière sans la chercher, et la légende reste dans le même regard. */
+body:not(.tom-hub):not(.da-propre) .artist-page-container img,
+body:not(.tom-hub):not(.da-propre) .artist-page-container video {
+    display: block;
+    max-width: 100%;
+    max-height: 62vh;
+    width: auto;
+    height: auto;
+    /* Calées à gauche, sur le même bord que le texte : centrées, elles
+       laissaient une grande marge vide d'un seul côté. */
+    margin: 0 auto 0 0;
+    border: 1px solid var(--border-color);
+    background: var(--box-bg);
+}
+
+/* En planche : deux ou trois par rangée plutôt qu'une par écran.
+   Elles sont rognées à la même hauteur, ce qui donne une vraie
+   planche-contact au lieu d'un empilement d'inégalités. */
+.artist-gallery img,
+.project-entry-planche img {
+    width: 100%;
+    height: clamp(9rem, 22vh, 15rem);
+    max-height: none;
+    object-fit: cover;
+}
+.project-entry-planche {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 1.2rem 0;
+}
+.artist-gallery { gap: 1rem; }
+
+/* Une image seule au fil du texte : un peu d'air autour, et une
+   légende qui se lit comme une légende, pas comme du corps de texte. */
+.artist-page-container figure {
+    margin: 1.6rem 0;
+}
+.artist-page-container figcaption {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--secondary-color);
+    margin-top: 0.5rem;
+    text-align: left;
+}
+
+/* Le texte : un cran plus grand, un peu plus aéré, et une ligne qui
+   ne dépasse pas la soixantaine de signes — au-delà, l'œil perd le
+   début de la ligne suivante. */
+body:not(.tom-hub):not(.da-propre) .artist-page-container {
+    max-width: 62rem;
+    padding: 3.2rem clamp(1.4rem, 5vw, 5rem) 5rem;
+}
+.artist-bio-section p,
+.project-entry p,
+.project-entry blockquote {
+    font-size: 1rem;
+    line-height: 1.75;
+    max-width: 62ch;
+}
+.project-entry-specs { max-width: 62ch; }
+.artist-header h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.1; }
+.project-entry-head h4 { font-size: 1.2rem; }
+
+@media (max-width: 900px) {
+    /* Sur petit écran la hauteur disponible est courte : on laisse
+       moins de place à chaque image pour qu'il reste du texte visible. */
+    body:not(.tom-hub):not(.da-propre) .artist-page-container img,
+    body:not(.tom-hub):not(.da-propre) .artist-page-container video { max-height: 48vh; }
+    .artist-gallery img,
+    .project-entry-planche img { height: clamp(7rem, 18vh, 11rem); }
+}
+
+/* ====================================================================
+   PAGE DE FIN — ELLE DOIT TENIR DANS UN ÉCRAN
+   Les quatre blocs — l'en-tête, la prise de contact, les deux colonnes
+   de soutien et le grand BABO — étaient simplement empilés, et le total
+   dépassait la hauteur de l'écran : le BABO se retrouvait coupé en bas.
+   Trois changements, tous dans le sens de la hauteur :
+   — au-dessus de 1000 px, contact à gauche et soutien à droite, au lieu
+     de l'un sous l'autre ;
+   — sur un écran court, les deux cartes de soutien se resserrent ;
+   — le BABO, jusque-là calculé sur la seule largeur de la fenêtre,
+     tient compte aussi de sa hauteur.
+   ==================================================================== */
+
+.sf-wordmark { font-size: min(clamp(3.4rem, 19vw, 17rem), 22vh); }
+
+@media (min-width: 1000px) {
+    #contact .section-content {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr;
+        align-content: start;
+        gap: clamp(0.5rem, 1.8vh, 1.6rem) clamp(1.6rem, 3vw, 4rem);
+        height: 100%;
+        min-height: 0;
+    }
+    #contact .sec-head    { grid-column: 1 / -1; grid-row: 1; margin-bottom: 0; }
+    #contact .ct-wrap     { grid-column: 1; grid-row: 2; padding: 0; align-content: start; }
+    #contact .sv-cols     { grid-column: 2; grid-row: 2; margin-top: 0; border-top-color: rgba(234, 232, 228, 0.2); }
+    #contact .site-footer { grid-column: 1 / -1; grid-row: 3; justify-content: flex-end; gap: 0.8rem; }
+
+    /* La colonne de gauche vaut à peu près la moitié de l'écran : le mot
+       d'accroche et le tableau passent l'un sous l'autre. */
+    #contact .ct-wrap {
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(0.8rem, 2.2vh, 1.6rem);
+        align-items: start;
+    }
+    #contact .ct-big { font-size: clamp(1.35rem, 2.1vw, 2.2rem); }
+    #contact .ct-sub { max-width: none; }
+    #contact .ct-btns { margin-top: 0.9rem; }
+    #contact .ct-table div { padding: 0.55rem 0; }
+}
+
+/* Un écran court — une tablette en paysage, un portable — n'a pas la
+   place des paragraphes entiers : les deux cartes de soutien gardent
+   leur titre, leur phrase et leur bouton, et laissent tomber la note
+   de bas de carte, qui redevient visible dès qu'il y a de la hauteur. */
+@media (max-height: 950px) {
+    #contact .sv-col { padding: 1rem 1.2rem 1.2rem 0; gap: 0.5rem; }
+    #contact .sv-col + .sv-col { padding-left: 1.2rem; }
+    #contact .sv-title { font-size: clamp(1.1rem, 2vw, 1.6rem); line-height: 1.1; }
+    #contact .sv-col > p { font-size: 0.8rem; line-height: 1.45; }
+    #contact .sv-col .sv-note:not(:has(.sv-dot)) { display: none; }
+    #contact .sf-legal { font-size: 0.64rem; margin-bottom: 0.3rem; }
+    #contact .ct-sub { font-size: 0.82rem; line-height: 1.5; }
+}
+
+/* En portrait, tout reste l'un sous l'autre, mais une tablette n'est
+   pas un téléphone : sous 900 px la feuille passait le contact et le
+   soutien en colonne unique, ce qui doublait leur hauteur pour rien.
+   Au-dessus de 700 px on les remet sur deux colonnes. */
+@media (min-width: 700px) and (max-width: 999px) {
+    #contact .ct-wrap { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem; }
+    #contact .sv-cols { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 999px) {
+    #contact .ct-wrap { padding: 0.4rem 0 1rem; }
+    #contact .ct-big { font-size: clamp(1.4rem, 3.4vw, 2.1rem); }
+    #contact .ct-btns { margin-top: 1rem; }
+    #contact .ct-table div { padding: 0.5rem 0; }
+    #contact .sv-cols { margin-top: 0.4rem; }
+    #contact .sv-col { padding: 1rem 1.1rem 1.1rem 0; gap: 0.5rem; }
+    #contact .sv-col + .sv-col { padding-left: 1.1rem; }
+    #contact .sv-title { font-size: clamp(1.05rem, 2.6vw, 1.5rem); line-height: 1.12; }
+    #contact .sv-col > p { font-size: 0.78rem; line-height: 1.45; }
+    #contact .sv-col .sv-note:not(:has(.sv-dot)) { display: none; }
+    #contact .site-footer { gap: 0.8rem; }
 }

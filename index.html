@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr" class="dark-mode">
 <head>
     <meta charset="UTF-8">
@@ -24,7 +24,7 @@
         upgrade-insecure-requests;">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>ATELIER BABO // COLLECTIF</title>
-    <link rel="stylesheet" href="style.css?v=20261125s">
+    <link rel="stylesheet" href="style.css?v=20261214a">
     <script>
         /* Séquence d'entrée déjà franchie dans cet onglet ? On la saute :
            en revenant d'une autre page du site, on arrive directement sur
@@ -34,9 +34,9 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-    <script src="ambient.js?v=20261125s" defer></script>
-    <script src="page-transition.js?v=20261125s" defer></script>
-    <script src="agent.js?v=20261125s" defer></script>
+    <script src="ambient.js?v=20261214a" defer></script>
+    <script src="page-transition.js?v=20261214a" defer></script>
+    <script src="agent.js?v=20261214a" defer></script>
     <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -152,6 +152,60 @@
             }
             reglerMenu();
             window.addEventListener('resize', reglerMenu);
+
+            /* ---------- LA CARTE DE RELIEF DES VAGUES ----------
+               L'eau de Travaux et celle de Curation lisaient la même image
+               dans le dossier. Deux ennuis : si le fichier manque, le
+               shader lit du noir, décale le reflet en bloc, et ça donne les
+               paquets de pixels sales qu'on voyait sur l'eau ; et un JPEG
+               compressé y imprime ses carrés de 8 pixels, qui ressortent
+               tels quels dans le reflet. On la fabrique donc ici, une fois
+               pour les deux : une grille de hauteurs tirée au sort, lissée,
+               dont on garde la pente. Rien à télécharger, rien qui puisse
+               manquer, et une pente continue d'un bout à l'autre. */
+            window.carteVagues = function () {
+                var T = 256, G = 8;
+                function grille(n) {
+                    var g = new Float32Array(n * n);
+                    for (var i = 0; i < n * n; i++) { g[i] = Math.random(); }
+                    return g;
+                }
+                var g1 = grille(G), g2 = grille(G * 2);
+                /* Interpolation douce : la pente s'annule au bord de chaque
+                   case, donc aucune arête entre deux cases. Les indices
+                   bouclent, donc la texture se répète sans couture. */
+                function lire(g, n, x, y) {
+                    var fx = x * n, fy = y * n;
+                    var ix = Math.floor(fx), iy = Math.floor(fy);
+                    var u = fx - ix, v = fy - iy;
+                    u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+                    function a(i, j) { return g[(((j % n) + n) % n) * n + (((i % n) + n) % n)]; }
+                    return (a(ix, iy) * (1 - u) + a(ix + 1, iy) * u) * (1 - v)
+                         + (a(ix, iy + 1) * (1 - u) + a(ix + 1, iy + 1) * u) * v;
+                }
+                function haut(x, y) {
+                    return lire(g1, G, x, y) * 0.68 + lire(g2, G * 2, x, y) * 0.32;
+                }
+                var c = document.createElement('canvas');
+                c.width = c.height = T;
+                var ctx = c.getContext('2d');
+                var img = ctx.createImageData(T, T);
+                var pas = 1 / T;
+                for (var j = 0; j < T; j++) {
+                    for (var i = 0; i < T; i++) {
+                        var x = i / T, y = j / T;
+                        var dx = (haut(x + pas, y) - haut(x - pas, y)) * 3.2;
+                        var dy = (haut(x, y + pas) - haut(x, y - pas)) * 3.2;
+                        var k = (j * T + i) * 4;
+                        img.data[k]     = Math.max(0, Math.min(255, (dx * 0.5 + 0.5) * 255));
+                        img.data[k + 1] = Math.max(0, Math.min(255, (dy * 0.5 + 0.5) * 255));
+                        img.data[k + 2] = 255;
+                        img.data[k + 3] = 255;
+                    }
+                }
+                ctx.putImageData(img, 0, 0);
+                return c;
+            };
 
             // Le menu est le seul point d'entrée au doigt : son ouverture ne
             // doit dépendre de rien d'autre que de ce script.
@@ -459,7 +513,7 @@
                                 <a class="dsv-a">
                                     <span class="dsv-ref">DOSSIER 02</span>
                                     <span class="dsv-shot" aria-hidden="true"><i>AF</i><img src="images/reseau/alice-feuillere.jpg" alt="Portrait de Alice Feuillère" loading="lazy" decoding="async" width="900" height="1125"></span>
-                                    <span class="dsv-name">Alice Feuillère</span>
+                                    <span class="dsv-name est-long">Alice Feuillère</span>
                                     <span class="dsv-practice">Artiste · collectif naïf</span>
                                     <span class="dsv-tags" aria-hidden="true"></span>
                                     <span class="dsv-state">DOSSIER OUVERT</span>
@@ -499,7 +553,7 @@
                                 <a class="dsv-a" href="artistes/citlali-honore.html">
                                     <span class="dsv-ref">DOSSIER 06</span>
                                     <span class="dsv-shot" aria-hidden="true"><i>CH</i><img src="images/reseau/citlali-honore.jpg" alt="Portrait de Citlali Honoré" loading="lazy" decoding="async" width="900" height="1125"></span>
-                                    <span class="dsv-name">Citlali Honoré</span>
+                                    <span class="dsv-name est-long">Citlali Honoré</span>
                                     <span class="dsv-practice">Artiste mise en avant</span>
                                     <span class="dsv-tags" aria-hidden="true"></span>
                                     <span class="dsv-state">DOSSIER OUVERT</span>
@@ -509,7 +563,7 @@
                                 <a class="dsv-a">
                                     <span class="dsv-ref">DOSSIER 07</span>
                                     <span class="dsv-shot" aria-hidden="true"><i>MÜ</i><img src="images/reseau/collectif-mutaa.jpg" alt="Portrait de Collectif MÜTAA" loading="lazy" decoding="async" width="900" height="1125"></span>
-                                    <span class="dsv-name">Collectif MÜTAA</span>
+                                    <span class="dsv-name est-long">Collectif MÜTAA</span>
                                     <span class="dsv-practice">Collectif mis en avant</span>
                                     <span class="dsv-tags" aria-hidden="true"></span>
                                     <span class="dsv-state">DOSSIER OUVERT</span>
@@ -519,18 +573,18 @@
                                 <a class="dsv-a" href="artistes/collectif-naif.html">
                                     <span class="dsv-ref">DOSSIER 08</span>
                                     <span class="dsv-shot" aria-hidden="true"><i>cn</i></span>
-                                    <span class="dsv-name">collectif naïf</span>
+                                    <span class="dsv-name est-long">collectif naïf</span>
                                     <span class="dsv-practice">Création collaborative</span>
                                     <span class="dsv-tags" aria-hidden="true"></span>
                                     <span class="dsv-state">DOSSIER OUVERT</span>
                                 </a>
                             </li>
-                            <li class="dsv-card" data-face="44 30" data-keys="numérique, image">
+                            <li class="dsv-card" data-face="44 30" data-keys="photographie, urbex, collage, vidéo, numérique, image">
                                 <a class="dsv-a" href="artistes/goshe.html">
                                     <span class="dsv-ref">DOSSIER 09</span>
-                                    <span class="dsv-shot" aria-hidden="true"><i>g0</i><img src="images/reseau/goshe.jpg" alt="Portrait de g0she" loading="lazy" decoding="async" width="900" height="1125"></span>
-                                    <span class="dsv-name">g0she</span>
-                                    <span class="dsv-practice">Arts numériques</span>
+                                    <span class="dsv-shot" aria-hidden="true"><i>MT</i><img src="images/reseau/goshe.jpg" alt="Portrait de Melvil Thomassin, dit Goshe" loading="lazy" decoding="async" width="900" height="1125"></span>
+                                    <span class="dsv-name est-long">Melvil Thomassin<em>Goshe</em></span>
+                                    <span class="dsv-practice">Photographie, collage, vidéo</span>
                                     <span class="dsv-tags" aria-hidden="true"></span>
                                     <span class="dsv-state">DOSSIER OUVERT</span>
                                 </a>
@@ -575,12 +629,12 @@
                                     <span class="dsv-state">DOSSIER OUVERT</span>
                                 </a>
                             </li>
-                            <li class="dsv-card" data-face="55 45" data-keys="mis en avant">
-                                <a class="dsv-a">
+                            <li class="dsv-card" data-face="55 45" data-keys="mis en avant, installation, céramique, broderie, sculpture">
+                                <a class="dsv-a" href="artistes/lilie-rose-gohier.html">
                                     <span class="dsv-ref">DOSSIER 14</span>
-                                    <span class="dsv-shot" aria-hidden="true"><i>LG</i><img src="images/reseau/lilie-rose-goyer.jpg" alt="Portrait de Lilie Rose Goyer" loading="lazy" decoding="async" width="900" height="1125"></span>
-                                    <span class="dsv-name">Lilie Rose Goyer</span>
-                                    <span class="dsv-practice">Artiste mise en avant</span>
+                                    <span class="dsv-shot" aria-hidden="true"><i>LG</i><img src="images/reseau/lilie-rose-goyer.jpg" alt="Portrait de Lilie-Rose Gohier" loading="lazy" decoding="async" width="900" height="1125"></span>
+                                    <span class="dsv-name est-long">Lilie-Rose Gohier</span>
+                                    <span class="dsv-practice">Installation, céramique, broderie</span>
                                     <span class="dsv-tags" aria-hidden="true"></span>
                                     <span class="dsv-state">DOSSIER OUVERT</span>
                                 </a>
@@ -609,7 +663,7 @@
                                 <a class="dsv-a">
                                     <span class="dsv-ref">DOSSIER 17</span>
                                     <span class="dsv-shot" aria-hidden="true"><i>LF</i><img src="images/reseau/louane-fleuret.jpg" alt="Portrait de Louane Fleuret" loading="lazy" decoding="async" width="900" height="1125"></span>
-                                    <span class="dsv-name">Louane Fleuret</span>
+                                    <span class="dsv-name est-long">Louane Fleuret</span>
                                     <span class="dsv-practice">Artiste mise en avant</span>
                                     <span class="dsv-tags" aria-hidden="true"></span>
                                     <span class="dsv-state">DOSSIER OUVERT</span>
@@ -619,7 +673,7 @@
                                 <a class="dsv-a">
                                     <span class="dsv-ref">DOSSIER 18</span>
                                     <span class="dsv-shot" aria-hidden="true"><i>LL</i><img src="images/reseau/louise-lacoume.jpg" alt="Portrait de Louise Lacoume" loading="lazy" decoding="async" width="900" height="1125"></span>
-                                    <span class="dsv-name">Louise Lacoume</span>
+                                    <span class="dsv-name est-long">Louise Lacoume</span>
                                     <span class="dsv-practice">Artiste · MÜTAA</span>
                                     <span class="dsv-tags" aria-hidden="true"></span>
                                     <span class="dsv-state">DOSSIER OUVERT</span>
@@ -639,7 +693,7 @@
                                 <a class="dsv-a">
                                     <span class="dsv-ref">DOSSIER 20</span>
                                     <span class="dsv-shot" aria-hidden="true"><i>LM</i><img src="images/reseau/lucien-le-mandu.jpg" alt="Portrait de Lucien Le Mandu" loading="lazy" decoding="async" width="900" height="1125"></span>
-                                    <span class="dsv-name">Lucien Le Mandu</span>
+                                    <span class="dsv-name est-long">Lucien Le Mandu</span>
                                     <span class="dsv-practice">Artiste mis en avant</span>
                                     <span class="dsv-tags" aria-hidden="true"></span>
                                     <span class="dsv-state">DOSSIER OUVERT</span>
@@ -756,7 +810,7 @@
                                 <a class="dsv-a" href="https://www.fracnormandie.fr" target="_blank" rel="noopener noreferrer">
                                     <span class="dsv-ref">DOSSIER 01</span>
                                     <span class="dsv-shot" aria-hidden="true"><i>FN</i></span>
-                                    <span class="dsv-name">Frac Normandie — SHED</span>
+                                    <span class="dsv-name est-long">Frac Normandie — SHED</span>
                                     <span class="dsv-practice">Centre d'art · exposition 5D</span>
                                     <span class="dsv-tags" aria-hidden="true"></span>
                                     <span class="dsv-state">PARTENAIRE</span>
@@ -1984,16 +2038,30 @@
                 pills.forEach((o) => o.setAttribute('aria-pressed', String(o === pb)));
                 list = all.filter((c) => c.dataset.cat === pb.dataset.filter);
                 P = PTo = 0; cur = -1; setCurrent(0);
+                /* La liste a changé sans que rien ne bouge : il faut reposer
+                   les affiches à la main, la boucle ne le fait plus. */
+                place();
             }));
 
             // Chaque image : position, taille, opacité et flou selon sa distance d = i - P
+            /* La largeur de la scène ne change qu'au redimensionnement. On
+               la mesurait à chaque image : lire clientWidth force le
+               navigateur à refaire toute la mise en page avant de répondre,
+               soixante fois par seconde et pour rien. */
+            let largScene = 0, vwScene = 0;
+            function mesurerScene() {
+                vwScene = window.innerWidth;
+                largScene = (stage && stage.clientWidth) || vwScene;
+            }
+            mesurerScene();
+            window.addEventListener('resize', mesurerScene);
+
             function place() {
-                const vw = window.innerWidth, mob = vw < 900;
+                const vw = vwScene, mob = vw < 900;
                 /* Les affiches vont et viennent toujours par la gauche, et
                    restent dans leur colonne : calées sur la largeur de la
                    scène, elles ne débordent plus sur le texte de droite. */
-                const stage = document.getElementById('sg-stage');
-                const larg = (stage && stage.clientWidth) || vw;
+                const larg = largScene;
                 const side = mob ? vw * 0.46 : larg * 0.56;
                 all.forEach((c) => {
                     const i = list.indexOf(c);
@@ -2020,21 +2088,47 @@
                         o = Math.max(0, 1 - a * 1.5);
                         bl = a * 7;
                     }
-                    c.style.transform = 'translate(calc(-50% + ' + x.toFixed(1) + 'px), -50%) scale(' + s.toFixed(3) + ')';
-                    c.style.opacity = o.toFixed(3);
-                    c.style.filter = bl > 0.2 ? 'blur(' + bl.toFixed(1) + 'px)' : 'none';
-                    c.style.zIndex = d < 0 ? 5 : String(4 - Math.round(Math.abs(d)));
-                    c.style.pointerEvents = o > 0.2 ? 'auto' : 'none';
+                    /* Le flou coûte très cher : à chaque valeur nouvelle, le
+                       navigateur doit refaire le calcul sur toute l'affiche.
+                       En le changeant en continu sur neuf affiches à la fois,
+                       le changement d'image saccadait. On l'arrondit au pixel
+                       entier : il ne change plus que six ou sept fois en tout,
+                       et le navigateur garde son résultat entre deux images.
+                       À l'œil, un flou de 3 px ou de 3,4 px, c'est pareil. */
+                    const blE = bl > 0.4 ? Math.round(bl) : 0;
+                    /* Et on n'écrit un style que s'il a vraiment changé :
+                       une écriture inutile fait travailler le navigateur
+                       autant qu'une vraie. */
+                    const m = c._pose || (c._pose = {});
+                    const tr = 'translate(calc(-50% + ' + x.toFixed(1) + 'px), -50%) scale(' + s.toFixed(3) + ')';
+                    const op = o.toFixed(3);
+                    const z = d < 0 ? '5' : String(4 - Math.round(Math.abs(d)));
+                    const pe = o > 0.2 ? 'auto' : 'none';
+                    if (m.tr !== tr) { c.style.transform = tr; m.tr = tr; }
+                    if (m.op !== op) { c.style.opacity = op; m.op = op; }
+                    if (m.bl !== blE) { c.style.filter = blE ? 'blur(' + blE + 'px)' : 'none'; m.bl = blE; }
+                    if (m.z !== z) { c.style.zIndex = z; m.z = z; }
+                    if (m.pe !== pe) { c.style.pointerEvents = pe; m.pe = pe; }
                 });
             }
             function frame() {
-                P += (PTo - P) * (reduceM ? 1 : 0.11);
-                if (Math.abs(PTo - P) < 0.0005) P = PTo;
-                setCurrent(Math.round(P));
-                place();
+                /* Tant que rien ne bouge, on ne touche à rien : avant, la
+                   boucle replaçait les neuf affiches soixante fois par
+                   seconde même à l'arrêt. */
+                const bougeait = P !== PTo;
+                if (bougeait) {
+                    P += (PTo - P) * (reduceM ? 1 : 0.11);
+                    if (Math.abs(PTo - P) < 0.0005) P = PTo;
+                    setCurrent(Math.round(P));
+                    place();
+                }
                 requestAnimationFrame(frame);
             }
             setCurrent(0);
+            place();
+            /* Au redimensionnement la scène change de largeur : on repose
+               les affiches une fois, puisque la boucle ne le fait plus. */
+            window.addEventListener('resize', function () { mesurerScene(); place(); });
             requestAnimationFrame(frame);
 
             // Détail : l'affiche se découpe en cinq colonnes qui s'écartent et montent
@@ -2683,7 +2777,16 @@
 
             function goToSection(id) {
                 const targetY = SECTION_Y[id] ?? 0;
-                gsap.to(camera.position, { y: targetY, duration: 1.6, ease: 'power2.inOut' });
+                /* Travaux ouvre sur sa propre salle en 3D. Le décor du site
+                   reste visible autour de l'arc, et le glissement de caméra
+                   d'une seconde et demie s'y voyait comme un mouvement au
+                   moment où l'on arrive. On s'y pose d'un coup. */
+                if (id === 'travaux') {
+                    gsap.killTweensOf(camera.position);
+                    camera.position.y = targetY;
+                } else {
+                    gsap.to(camera.position, { y: targetY, duration: 1.6, ease: 'power2.inOut' });
+                }
                 gsap.to(bgCanvas, { opacity: VIDEO_SECTIONS.has(id) ? 0 : 1, duration: 0.6, ease: 'power1.out' });
             }
 
@@ -3175,9 +3278,22 @@
             grassMesh.frustumCulled = false;
             scene.add(grassMesh);
 
-            /* ---- L'eau : miroir + vagues + ondes à la souris ---- */
-            const normals = loader.load('images/travaux/waternormals.jpg', (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; });
+            /* ---- L'eau : miroir + vagues + ondes à la souris ----
+               La carte de relief des vagues était une image chargée depuis
+               le dossier. Deux ennuis : si le fichier manque, le shader lit
+               du noir et décale le reflet d'un bloc, ce qui donne les
+               paquets de pixels sales qu'on voyait sur l'eau ; et un JPEG
+               compressé y imprime ses carrés de 8 pixels, qui ressortent
+               tels quels dans le reflet. On la fabrique donc ici, une fois,
+               à partir d'une grille de hauteurs tirée au sort et lissée.
+               Rien à télécharger, rien qui puisse manquer, et une pente
+               parfaitement continue d'un bout à l'autre. */
+            const normals = new THREE.CanvasTexture(window.carteVagues());
             normals.wrapS = normals.wrapT = THREE.RepeatWrapping;
+            normals.minFilter = THREE.LinearMipmapLinearFilter;
+            normals.magFilter = THREE.LinearFilter;
+            normals.generateMipmaps = true;
+            normals.anisotropy = 8;
             const RIP = 10, rip = [];
             for (let k = 0; k < RIP; k++) rip.push(new THREE.Vector4(0, 0, -99, 0));
             const WaterShader = {
@@ -3222,17 +3338,30 @@
                         return n;
                     }
                     void main() {
+                        float dist = length( vWorld.xz - cameraPosition.xz );
                         vec2 n = waves( vWorld.xz ) + ripple( vWorld.xz ) * 2.0;
+                        /* L'écart appliqué au reflet est constant à l'écran :
+                           au loin, là où le reflet est écrasé sur quelques
+                           pixels, il allait donc chercher des morceaux
+                           d'image sans aucun rapport — d'où les éclats en
+                           escalier qu'on voyait sur l'eau. On l'éteint avec
+                           la distance : les rides restent franches au pied
+                           des fenêtres et ne bougent presque plus au fond. */
+                        float force = mix( 0.045, 0.0025, smoothstep( 3.0, 30.0, dist ) );
                         vec4 uv = vUv;
-                        uv.xy += n * 0.045 * uv.w;
-                        vec3 refl = texture2DProj( tDiffuse, uv ).rgb;
+                        uv.xy += n * force * uv.w;
+                        /* Et au loin on moyenne trois hauteurs du reflet :
+                           ça efface les marches restantes sans toucher au
+                           piqué du premier plan. */
+                        float flou = smoothstep( 8.0, 46.0, dist ) * 0.0045 * uv.w;
+                        vec3 refl = ( texture2DProj( tDiffuse, uv ).rgb
+                            + texture2DProj( tDiffuse, uv + vec4( 0.0, flou, 0.0, 0.0 ) ).rgb
+                            + texture2DProj( tDiffuse, uv - vec4( 0.0, flou, 0.0, 0.0 ) ).rgb ) / 3.0;
                         vec3 v = normalize( cameraPosition - vWorld );
                         float fres = 0.35 + 0.65 * pow( 1.0 - clamp( v.y, 0.0, 1.0 ), 2.5 );
                         vec3 deep = vec3( 0.0, 0.006, 0.016 );
                         float sheen = pow( clamp( 0.5 + n.y * 0.35, 0.0, 1.0 ), 6.0 ) * 0.06;
                         vec3 col = deep + refl * fres * 0.92 + vec3( 0.35, 0.45, 0.6 ) * sheen;
-                        // Brume d'horizon : même couleur que le bas du ciel, raccord sans ligne
-                        float dist = length( vWorld.xz - cameraPosition.xz );
                         // L'eau s'enfonce dans le noir à mesure qu'elle
                         // s'éloigne. Deux pentes : une première chute
                         // rapide au pied des panneaux, puis une seconde,
@@ -3442,44 +3571,13 @@
                                  auHasard(TEX_NAPPE), auHasard(BLEUS), entre(0.05, 0.12)));
             }
 
-            /* ---------- La poussière ----------
-               Le premier visuel de référence : un nuage dense de points
-               qui brillent, bleus et cyan, avec quelques verts et de très
-               rares rouges. On les tient à l'écart de l'axe des images
-               pour ne pas les piqueter. */
-            (function () {
-                const N_PTS = 1100;
-                const pos = new Float32Array(N_PTS * 3);
-                const col = new Float32Array(N_PTS * 3);
-                const tailles = new Float32Array(N_PTS);
-                const c = new THREE.Color();
-                for (let i = 0; i < N_PTS; i++) {
-                    /* réparties tout autour, mais plus denses sur les côtés */
-                    let a = entre(-170, 170) * DEG;
-                    if (Math.abs(a) < 36 * DEG && alea() < 0.75) a += (a < 0 ? -1 : 1) * entre(36, 90) * DEG;
-                    const d = entre(5, 46);
-                    pos[i * 3] = Math.sin(a) * d;
-                    pos[i * 3 + 1] = entre(-1, 22);
-                    pos[i * 3 + 2] = -Math.cos(a) * d;
-                    const r = alea();
-                    c.set(r < 0.012 ? ROUGE : (r < 0.14 ? auHasard(VERTS) : auHasard(BLEUS)));
-                    /* les plus lointaines sont plus pâles */
-                    const k = 1 - Math.min(1, d / 52) * 0.55;
-                    col[i * 3] = c.r * k; col[i * 3 + 1] = c.g * k; col[i * 3 + 2] = c.b * k;
-                    tailles[i] = entre(0.06, 0.34);
-                }
-                const geo = new THREE.BufferGeometry();
-                geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-                geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-                const mat = new THREE.PointsMaterial({
-                    map: TEX_POINT, size: 0.26, sizeAttenuation: true,
-                    vertexColors: true, transparent: true, opacity: 0.9,
-                    blending: THREE.AdditiveBlending, depthWrite: false
-                });
-                const nuage = new THREE.Points(geo, mat);
-                nuage.renderOrder = -1;
-                jungle.add(nuage);
-            })();
+            /* ---------- La poussière, retirée ----------
+               Il y avait ici un nuage de 1100 points lumineux qui dérivait
+               dans la salle. Au loin, chacun ne couvrait plus qu'un ou deux
+               pixels, et comme ils s'ajoutent à l'image au lieu de s'y
+               fondre, ils ressortaient en petits points durs posés dans la
+               brume. Rien ne remplace : la brume et les champs de lumière
+               suffisent à meubler l'air. */
 
             /* ============================================================
                LA BRUME SUR L'EAU
@@ -3517,8 +3615,12 @@
                            bande raccordable horizontalement */
                         for (const dx of [-L, 0, L]) {
                             const gr = g.createRadialGradient(x + dx, y, 0, x + dx, y, r);
-                            gr.addColorStop(0, 'rgba(255,255,255,' + (0.1 + alea() * 0.16).toFixed(3) + ')');
-                            gr.addColorStop(0.55, 'rgba(255,255,255,0.04)');
+                            /* C'est ici que se joue la densité : l'opacité
+                               du matériau ne fait que multiplier celle de
+                               la texture. Des taches à 0,10 donnaient une
+                               brume qu'on devinait à peine. */
+                            gr.addColorStop(0, 'rgba(255,255,255,' + (0.24 + alea() * 0.3).toFixed(3) + ')');
+                            gr.addColorStop(0.55, 'rgba(255,255,255,0.11)');
                             gr.addColorStop(1, 'rgba(255,255,255,0)');
                             g.fillStyle = gr;
                             g.fillRect(0, 0, L, H);
@@ -3589,11 +3691,11 @@
                        juste derrière le mur, qui est à 16 — et monte à
                        1,7, soit le sixième bas des images. Assez pour
                        dissoudre l'arête, pas assez pour masquer l'œuvre. */
-                    { n: 16, d: [14.2, 17.6], y: [0, 0.05], l: [5, 11], h: [0.9, 1.7], o: [0.46, 0.68], arc: 46 },
-                    { n: 10, d: [9, 15],  y: [0, 0.06],    l: [6, 12],  h: [0.28, 0.6], o: [0.3, 0.46], arc: 62 },
-                    { n: 9,  d: [6, 13],  y: [0.02, 0.16], l: [7, 13],  h: [0.5, 1.0], o: [0.2, 0.34] },
-                    { n: 12, d: [14, 27], y: [0.03, 0.3],  l: [12, 22], h: [0.9, 1.8], o: [0.34, 0.5] },
-                    { n: 13, d: [29, 58], y: [0.05, 0.5],  l: [22, 44], h: [1.4, 2.8], o: [0.4, 0.6] },
+                    { n: 22, d: [14.2, 17.6], y: [0, 0.05], l: [5, 11], h: [0.9, 1.7], o: [0.58, 0.82], arc: 46 },
+                    { n: 14, d: [9, 15],  y: [0, 0.06],    l: [6, 12],  h: [0.28, 0.6], o: [0.42, 0.6], arc: 62 },
+                    { n: 12, d: [6, 13],  y: [0.02, 0.16], l: [7, 13],  h: [0.5, 1.0], o: [0.28, 0.44] },
+                    { n: 16, d: [14, 27], y: [0.03, 0.3],  l: [12, 22], h: [0.9, 1.8], o: [0.46, 0.64] },
+                    { n: 17, d: [29, 58], y: [0.05, 0.5],  l: [22, 44], h: [1.4, 2.8], o: [0.52, 0.72] },
                     /* LE LOINTAIN. La brume accompagne l'eau jusqu'au fond :
                        de plus en plus large, de plus en plus haute, et de
                        plus en plus sourde. C'est la perspective aérienne —
@@ -3604,14 +3706,14 @@
                        le fond : l'eau avait l'air de s'arrêter en plein
                        milieu. Ils ne dépassent plus 3 unités, soit à peine
                        plus d'un degré vu de 150 unités. */
-                    { n: 14, d: [66, 118], y: [0, 0.3], l: [46, 90],  h: [1, 2.6], o: [0.3, 0.44], sourd: 0.62 },
-                    { n: 11, d: [130, 205], y: [0, 0.4], l: [95, 180], h: [1.2, 3], o: [0.2, 0.3], sourd: 0.38 },
+                    { n: 18, d: [66, 118], y: [0, 0.3], l: [46, 90],  h: [1, 2.6], o: [0.42, 0.58], sourd: 0.62 },
+                    { n: 14, d: [130, 205], y: [0, 0.4], l: [95, 180], h: [1.2, 3], o: [0.3, 0.42], sourd: 0.38 },
                     /* LES FLANCS. Le mur d'images s'arrête à 38° : au-delà,
                        le reflet s'interrompt sur une arête verticale nette
                        et il ne reste que du noir. Ce rang-là ne sert qu'à
                        ça — occuper la bande 40°–105° de chaque côté pour
                        que le regard ne tombe pas dans le vide. */
-                    { n: 16, d: [11, 40], y: [0, 0.35],    l: [10, 26], h: [0.8, 2.4], o: [0.36, 0.58], arc: 105, creux: 42 }
+                    { n: 20, d: [11, 40], y: [0, 0.35],    l: [10, 26], h: [0.8, 2.4], o: [0.48, 0.7], arc: 105, creux: 42 }
                 ];
 
                 RANGS.forEach(function (rang, iRang) {
@@ -3676,7 +3778,7 @@
                         color: 0x8fb4d8,
                         vertexColors: true,
                         transparent: true,
-                        opacity: 0.26 + k * 0.09,
+                        opacity: 0.36 + k * 0.095,
                         depthWrite: false,
                         side: THREE.DoubleSide,
                         fog: false
@@ -3835,26 +3937,8 @@
             let visible = true;
             new IntersectionObserver((en) => { visible = en[0].isIntersecting; }, { threshold: 0.01 }).observe(host);
 
-            /* ---------- LE MOMENT D'ENTRÉE ----------
-               À la première arrivée dans la salle, la caméra part la tête
-               baissée vers l'eau et se relève vers le mur en deux secondes
-               et demie. On voit d'abord le reflet, puis les œuvres : on
-               comprend qu'on est dans un lieu et pas devant une galerie
-               d'images. Ça ne se joue qu'une fois, et pas du tout si la
-               personne a demandé moins d'animation. */
-            const ENTREE_DUREE = 2500;        /* millisecondes */
-            const ENTREE_DEPART = -0.46;      /* radians : le regard sur l'eau */
-            /* L'entrée est pilotée par l'horloge réelle, pas par le temps
-               accumulé de la boucle. Ce dernier est plafonné à 50 ms par
-               image pour que rien ne saute après un onglet laissé de côté
-               — mais du coup, sur une machine lente, l'entrée s'étirait
-               sur des dizaines de secondes au lieu de deux et demie. */
-            let entreeDebut = reduce ? -ENTREE_DUREE : 0;
-            new IntersectionObserver(function (en) {
-                if (!entreeDebut && en[0].isIntersecting && en[0].intersectionRatio > 0.5) {
-                    entreeDebut = performance.now();
-                }
-            }, { threshold: [0.5] }).observe(host);
+            /* Pas de mouvement de caméra à l'arrivée : on entre dans la
+               salle déjà en place, le regard à la bonne hauteur. */
             const clock = new THREE.Clock();
             let t = 0;
             (function frame() {
@@ -3890,17 +3974,7 @@
                 }
                 const ease = reduce ? 1 : 0.09;
                 yaw += (yawTo - yaw) * ease; pitch += (pitchTo - pitch) * ease;
-                /* L'entrée s'ajoute au regard de la personne au lieu de le
-                   remplacer : si elle fait glisser la salle pendant la
-                   montée, son geste est pris en compte tout de suite. */
-                let piqueEntree = 0;
-                if (entreeDebut > 0) {
-                    const e = Math.min(1, (performance.now() - entreeDebut) / ENTREE_DUREE);
-                    const k = 1 - Math.pow(1 - e, 3);        /* ralentit à l'arrivée */
-                    piqueEntree = ENTREE_DEPART * (1 - k);
-                    if (e >= 1) { entreeDebut = -1; }
-                }
-                camera.rotation.set(pitch + piqueEntree, yaw, 0);
+                camera.rotation.set(pitch, yaw, 0);
                 panels.forEach((p) => {
                     p.liftNow += (p.liftTo - p.liftNow) * 0.12;
                     p.glowNow += (p.glowTo - p.glowNow) * 0.12;
@@ -4318,8 +4392,11 @@
             sec.classList.add('cw-on');
             const scene = new THREE.Scene();
             const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-            const normals = new THREE.TextureLoader().load('images/travaux/waternormals.jpg');
+            const normals = new THREE.CanvasTexture(window.carteVagues());
             normals.wrapS = normals.wrapT = THREE.RepeatWrapping;
+            normals.minFilter = THREE.LinearMipmapLinearFilter;
+            normals.magFilter = THREE.LinearFilter;
+            normals.generateMipmaps = true;
             const RIP = 10, rip = [];
             for (let k = 0; k < RIP; k++) rip.push(new THREE.Vector4(0, 0, -99, 0));
             const mat = new THREE.ShaderMaterial({
