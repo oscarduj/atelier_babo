@@ -3558,7 +3558,10 @@ html.light-mode .tv-vault text { fill: var(--text-color); }
 /* Les deux colonnes forment un bloc centré : sur un écran très large,
    elles se seraient retrouvées isolées aux deux extrémités. */
 #expos.sg-section .sg {
-    height: clamp(30rem, 84vh, 78rem);
+    /* La scène commence sous l'en-tête de section : lui donner 84 % de
+       la hauteur de la fenêtre la faisait déborder du bas, et l'affiche
+       se retrouvait coupée. On lui donne ce qui reste réellement. */
+    height: min(clamp(24rem, 84vh, 78rem), calc(100dvh - 13rem));
     width: min(100%, 112rem);
     margin-left: auto;
     margin-right: auto;
@@ -3566,8 +3569,16 @@ html.light-mode .tv-vault text { fill: var(--text-color); }
 
 /* L'affiche occupe la colonne de gauche */
 #expos.sg-section .sg-stage { left: 0; right: 53%; }
-#expos.sg-section .sg-item { width: 100%; }
-#expos.sg-section .sg-item img { max-height: 76vh; }
+#expos.sg-section .sg-item { width: 100%; height: 94%; justify-content: center; }
+/* L'affiche se mesure sur la scène, pas sur la fenêtre : c'est ce qui
+   l'empêche de passer sous le bord bas de l'écran. */
+#expos.sg-section .sg-item img {
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
 /* Le placement des affiches est calculé en JavaScript (styles en ligne).
    La scène ne coupe pas : l'affiche en attente déborde vers la gauche,
    où l'espace est libre, au lieu d'être tranchée net. */
@@ -5190,19 +5201,20 @@ body.fa-body {
    pendant des kilomètres. On cadre tout ici, donc d'un coup pour
    toutes les pages de la série.
 
-   SAUF celles qui ont leur propre direction artistique. La page de
-   Tom, par exemple, a sa feuille à elle (tom.css) et son écran de
-   terminal : si on lui imposait ces tailles, on casserait son
-   travail. Elle porte « tom-hub » sur le body, et on l'exclut.
-   Pour toute autre page dans ce cas, il suffit d'ajouter la classe
-   « da-propre » au body : les règles ci-dessous s'écartent.
+   SAUF celles qui ont leur propre direction artistique. Les pages de
+   Tom, de Yoon et d'Oscar ont chacune leur feuille et leur mise en
+   page : leur imposer ces tailles casse leur travail — c'est ce qui
+   arrivait, le moniteur de Yoon ne remplissait plus son cadre. Elles
+   portent toutes une classe en « -hub » sur le body, et on les exclut
+   toutes d'un coup. Pour toute autre page dans ce cas, il suffit
+   d'ajouter la classe « da-propre » au body.
    ==================================================================== */
 
 /* Aucune image ne dépasse sa colonne, ni les deux tiers de la hauteur
    de l'écran. C'est ce plafond qui change tout : on voit l'image
    entière sans la chercher, et la légende reste dans le même regard. */
-body:not(.tom-hub):not(.da-propre) .artist-page-container img,
-body:not(.tom-hub):not(.da-propre) .artist-page-container video {
+body:not([class*="-hub"]):not(.da-propre) .artist-page-container img,
+body:not([class*="-hub"]):not(.da-propre) .artist-page-container video {
     display: block;
     max-width: 100%;
     max-height: 62vh;
@@ -5250,7 +5262,7 @@ body:not(.tom-hub):not(.da-propre) .artist-page-container video {
 /* Le texte : un cran plus grand, un peu plus aéré, et une ligne qui
    ne dépasse pas la soixantaine de signes — au-delà, l'œil perd le
    début de la ligne suivante. */
-body:not(.tom-hub):not(.da-propre) .artist-page-container {
+body:not([class*="-hub"]):not(.da-propre) .artist-page-container {
     max-width: 62rem;
     padding: 3.2rem clamp(1.4rem, 5vw, 5rem) 5rem;
 }
@@ -5268,8 +5280,8 @@ body:not(.tom-hub):not(.da-propre) .artist-page-container {
 @media (max-width: 900px) {
     /* Sur petit écran la hauteur disponible est courte : on laisse
        moins de place à chaque image pour qu'il reste du texte visible. */
-    body:not(.tom-hub):not(.da-propre) .artist-page-container img,
-    body:not(.tom-hub):not(.da-propre) .artist-page-container video { max-height: 48vh; }
+    body:not([class*="-hub"]):not(.da-propre) .artist-page-container img,
+    body:not([class*="-hub"]):not(.da-propre) .artist-page-container video { max-height: 48vh; }
     .artist-gallery img,
     .project-entry-planche img { height: clamp(7rem, 18vh, 11rem); }
 }
@@ -5352,4 +5364,104 @@ body:not(.tom-hub):not(.da-propre) .artist-page-container {
     #contact .sv-col > p { font-size: 0.78rem; line-height: 1.45; }
     #contact .sv-col .sv-note:not(:has(.sv-dot)) { display: none; }
     #contact .site-footer { gap: 0.8rem; }
+}
+
+/* L'invite « défiler pour avancer, cliquer pour ouvrir » se retrouvait
+   coincée dans le coin, en colonne de deux mots, par-dessus les boutons
+   son et plein écran. Les flèches et le compteur disent déjà la même
+   chose : sous 1500 px, on la retire. */
+@media (max-width: 1500px) {
+    #expos .sg-hint { display: none; }
+}
+
+/* ====================================================================
+   LA PAGE PRINCIPALE — PASSE FROIDE ET ARCHITECTURALE
+   Même direction que les pages individuelles : une boîte de techno
+   underground berlinoise, pas une interface de science-fiction.
+   Concrètement, trois choses se jouent :
+   — les angles. Les pastilles arrondies à 999 px, les cadres à 22 px
+     et les petits rayons de 3 à 12 px venaient d'un autre vocabulaire,
+     plus doux. Tout passe à l'angle droit ou presque : c'est ce qui
+     donne l'impression de plan et de béton plutôt que d'application.
+   — les filets. Un pixel partout, jamais deux.
+   — les halos. Les ombres portées larges et les lueurs disparaissent :
+     le froid vient du contraste et du vide, pas de la lumière ajoutée.
+   La couleur, elle, ne bouge pas : c'est la direction artistique
+   bleue qu'on a mise en place, et elle reste.
+   ==================================================================== */
+
+:root { --ab-radius: 0px; }
+
+/* Les pastilles deviennent des rectangles. */
+.dfm-pill,
+.dfm-pill button,
+.dsv-key,
+.sg-close,
+.ct-btn,
+.sv-btn,
+.hidden-key,
+.sound-toggle,
+.fs-toggle,
+.sg-arrow { border-radius: 0 !important; }
+
+/* Le cadre de l'accueil et la salle des travaux : plus de coins ronds. */
+.hx-frame,
+#travaux .travaux-asym-grid.tw3d-on { border-radius: 0; }
+
+/* Les petits rayons résiduels des cartes et des vignettes. */
+.dsv-card,
+.dsv-a,
+.dsv-shot,
+.travaux-cell-box,
+.expo-item,
+.curation-item,
+.soutien-card,
+.partner-card { border-radius: 0; }
+
+/* Plus de lueurs ni d'ombres larges : le relief vient du filet. */
+.dsv-a,
+.sg-item img,
+.travaux-cell-box { box-shadow: none; }
+
+@media (max-width: 900px) {
+    .hx-frame { border-radius: 0; }
+}
+
+/* Les dernières pastilles arrondies : les mots-clés de l'accueil, la
+   barre d'onglets du Réseau, les étiquettes et le lien des Expos. */
+.hx-tags li,
+.sub-nav-bar,
+.sub-nav-bar button,
+.sub-nav-bar a,
+.sg-link,
+.dsv-keys button,
+.dsv-search { border-radius: 0 !important; }
+
+/* ====================================================================
+   CURATION — DONNER DE LA VOIX AU TITRE
+   Un écran entier pour trois lignes de texte, et ces lignes étaient
+   à peine plus grandes qu'un paragraphe : la section paraissait vide
+   et sans objet. On monte toute la roulette d'un tiers — les titres,
+   l'écart entre eux, la fenêtre de lecture et les quatre crochets,
+   tous ensemble pour que la mécanique reste juste.
+   ==================================================================== */
+
+.cm-center { width: min(100%, 42rem); }
+.cm-list { height: clamp(16rem, 42vh, 23rem); }
+.cm-item {
+    font-size: clamp(1.8rem, 3.4vw, 3rem);
+    transform: translate(-50%, calc(-50% + var(--d) * 6rem)) scale(calc(1 - min(1, var(--a)) * 0.34));
+}
+.cm-c1 { transform: translate(calc(-19rem), -5.4rem); }
+.cm-c2 { transform: translate(calc(19rem - 14px), -5.4rem); }
+.cm-c3 { transform: translate(calc(-19rem), calc(5.4rem - 14px)); }
+.cm-c4 { transform: translate(calc(19rem - 14px), calc(5.4rem - 14px)); }
+
+/* La citation et le lien gagnent un peu d'air et de corps. */
+.cm-text { max-width: 36rem; font-size: 0.92rem; line-height: 1.65; }
+.cm { gap: 2.2rem; }
+
+@media (max-width: 900px) {
+    .cm-item { font-size: clamp(1.4rem, 5vw, 1.9rem); }
+    .cm-list { height: 18rem; }
 }

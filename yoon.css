@@ -493,3 +493,209 @@ body.yoon-hub .yw-title { font-size: clamp(2.2rem, 5.2vw, 5rem); line-height: 0.
     .yw-note { padding: 3.5rem 1.2rem; }
 }
 
+
+/* ============================================================
+   REPRISE — LE VISEUR SANS LA TÉLÉMÉTRIE
+   La page empruntait au viseur de caméra tout son affichage :
+   RAW / HD / 4K / 8K / 24FPS, un compteur REC qui tourne, puis une
+   bande rouge pleine largeur avec ISO, balance des blancs, vitesse
+   et ouverture. Aucun de ces chiffres n'est vrai et aucun ne dit
+   quoi que ce soit du travail. Ils partent. Ce qui reste du viseur,
+   ce sont les quatre coins de cadrage et le rouge : largement
+   assez pour qu'on comprenne le geste.
+   Le reste suit la même règle : angles droits partout, un seul
+   rouge posé deux ou trois fois, et la démarche enfin lisible —
+   elle était en capitales et en chasse fixe, ce qui la rendait
+   pénible à lire alors que c'est le texte le plus important.
+   ============================================================ */
+
+body.yoon-hub {
+    --y-black: #0a0a0b;
+    --y-white: #eceae6;
+    --y-grey: #8a8884;
+    --y-line: #232325;
+}
+
+/* La télémétrie inventée s'en va. */
+.vf-top,
+.vf-bottom > span { display: none; }
+
+/* ---------- L'écran du viseur ---------- */
+.yoon-screen-hero { padding: 4.6rem 3vw 2rem; }
+.vf { padding: 1.6rem 1.8rem 0; }
+.vf-corner { width: 20px; height: 20px; }
+
+.vf-body {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+    padding: clamp(2rem, 7vh, 5rem) 0 0;
+}
+.vf-tag { font-size: 0.66rem; letter-spacing: 0.24em; }
+body.yoon-hub .vf-name { margin: 1rem 0 1.8rem; letter-spacing: -0.05em; }
+
+/* Pastilles : angles droits, filet d'un pixel. Une seule est pleine. */
+.vf-pills { gap: 0; margin: 0 0 2.2rem; border-top: 1px solid var(--y-line); }
+.vf-pills li {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: none;
+    border-bottom: 1px solid var(--y-line);
+    border-radius: 0;
+    padding: 0.5rem 0;
+    width: 100%;
+    color: var(--y-grey);
+}
+.vf-pills li:first-child { background: none; color: var(--y-red); border-color: var(--y-line); }
+
+/* La démarche redevient du texte qu'on lit. */
+.vf-demarche {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+    line-height: 1.62;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #c9c6c1;
+    max-width: 46ch;
+}
+
+/* Le moniteur : une image franche, sa légende dessous. */
+.vf-monitor-screen { border: 1px solid var(--y-line); }
+.vf-monitor figcaption {
+    margin-top: 0.8rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: normal;
+}
+
+/* La bande rouge du bas ne garde que le lien, aligné à droite. */
+.vf-bottom {
+    margin: auto -1.8rem 0;
+    background: none;
+    border-top: 1px solid var(--y-line);
+    justify-content: flex-end;
+    padding: 1rem 1.8rem;
+}
+.vf-cta {
+    background: none;
+    color: var(--y-white);
+    border-bottom: 1px solid var(--y-red);
+    padding: 0 0 0.2rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+}
+.vf-cta:hover { background: none; color: var(--y-red); }
+
+/* ---------- La mosaïque ---------- */
+.yoon-screen-mosaic { padding: 5.4rem 3vw 2rem; gap: clamp(1.4rem, 3.4vh, 2.6rem); }
+.ym-head { align-items: baseline; border-bottom: 1px solid var(--y-line); padding-bottom: 1.4rem; }
+body.yoon-hub .ym-title { letter-spacing: -0.04em; }
+.ym-filters { gap: 0; }
+.ym-pill {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 0;
+    padding: 0.3rem 0;
+    margin-left: 1.8rem;
+    color: var(--y-grey);
+    border-bottom: 1px solid transparent;
+}
+.ym-pill:hover { color: var(--y-white); border-bottom-color: var(--y-line); }
+.ym-pill.is-active { background: none; color: var(--y-white); border-bottom-color: var(--y-red); }
+.ym-pill sup { color: var(--y-red); }
+
+.ym-grid { gap: clamp(0.7rem, 1.4vw, 1.4rem); }
+.ym-tile { gap: 0.6rem; }
+/* Le titre passe sous l'image, comme une légende, et s'écrit en entier. */
+.ym-tile { flex-direction: column-reverse; }
+.ym-label {
+    padding: 0;
+    white-space: normal;
+    align-items: baseline;
+    gap: 0.7rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+}
+.ym-name { overflow: visible; text-overflow: clip; }
+.ym-frame { border: 1px solid var(--y-line); }
+.ym-tile:hover .ym-label,
+.ym-tile:focus-visible .ym-label { background: none; color: var(--y-red); }
+.ym-tile:hover .ym-label b,
+.ym-tile:focus-visible .ym-label b { color: var(--y-red); }
+.ym-tile:hover .ym-meta,
+.ym-tile:focus-visible .ym-meta { color: var(--y-red); }
+.ym-tile:hover .ym-frame,
+.ym-tile:focus-visible .ym-frame { border-color: var(--y-red); }
+.ym-tile:hover img { transform: none; }
+.ym-tile.is-off { opacity: 0.18; }
+
+.ym-foot { border-top: 1px solid var(--y-line); padding-top: 1.2rem; font-size: 0.66rem; letter-spacing: 0.14em; }
+.ym-contact a { border-bottom: 1px solid var(--y-red); }
+
+@media (max-width: 900px) {
+    .yoon-screen-hero { padding: 4.4rem 1rem 1.2rem; }
+    .vf { padding: 1.2rem 1rem 0; }
+    .vf-bottom { margin: auto -1rem 0; padding: 0.9rem 1rem; }
+    .yoon-screen-mosaic { padding: 4.6rem 1rem 1.2rem; }
+    .ym-pill { margin-left: 1.1rem; }
+}
+
+/* Deux corrections de la reprise.
+   1. Le nom à pleine taille passait sur le moniteur : il se mesure
+      maintenant sur sa colonne et non sur la fenêtre entière.
+   2. Dans la mosaïque, le titre et le médium se partageaient une
+      seule ligne et se chevauchaient dans les cases étroites. Ils
+      passent l'un sous l'autre. */
+body.yoon-hub .vf-name { font-size: clamp(2.8rem, 7vw, 6.4rem); }
+
+.ym-label {
+    display: block;
+    line-height: 1.35;
+}
+.ym-label b { margin-right: 0.6em; }
+.ym-name { display: inline; }
+.ym-meta {
+    display: block;
+    margin: 0.1rem 0 0;
+    color: var(--y-grey);
+}
+
+/* Le viseur laissait une moitié d'écran vide : le texte en haut à
+   gauche, un petit moniteur à droite, et plus rien dessous. Les deux
+   colonnes occupent maintenant toute la hauteur du cadre, et l'image
+   prend la place qu'elle mérite — c'est le travail qu'on vient voir. */
+.vf-body {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+    padding: clamp(1.6rem, 4vh, 3.4rem) 0;
+}
+.vf-main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+.vf-demarche { margin-top: auto; }
+.vf-monitor {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+.vf-monitor-screen {
+    aspect-ratio: auto;
+    flex: 1;
+    min-height: 0;
+}
+
+/* L'image du moniteur laissait une bande noire sous elle : dans une
+   colonne en hauteur libre, « height: 100% » ne suffit pas. On la cale
+   sur les quatre bords de son cadre. */
+.vf-monitor-screen { position: relative; }
+.vf-monitor-screen img { position: absolute; inset: 0; }
+

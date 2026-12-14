@@ -24,7 +24,7 @@
         upgrade-insecure-requests;">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>ATELIER BABO // COLLECTIF</title>
-    <link rel="stylesheet" href="style.css?v=20261214a">
+    <link rel="stylesheet" href="style.css?v=20261214d">
     <script>
         /* Séquence d'entrée déjà franchie dans cet onglet ? On la saute :
            en revenant d'une autre page du site, on arrive directement sur
@@ -34,9 +34,9 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-    <script src="ambient.js?v=20261214a" defer></script>
-    <script src="page-transition.js?v=20261214a" defer></script>
-    <script src="agent.js?v=20261214a" defer></script>
+    <script src="ambient.js?v=20261214d" defer></script>
+    <script src="page-transition.js?v=20261214d" defer></script>
+    <script src="agent.js?v=20261214d" defer></script>
     <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -2055,6 +2055,14 @@
             }
             mesurerScene();
             window.addEventListener('resize', mesurerScene);
+            /* La scène peut changer de largeur sans que la fenêtre bouge :
+               une colonne qui s'ouvre, une police qui finit de charger. On
+               l'observe donc elle, pas seulement la fenêtre — sinon les
+               affiches restent calées sur une largeur périmée et se
+               décentrent. L'observateur ne coûte rien tant que rien ne bouge. */
+            if (window.ResizeObserver && stage) {
+                new ResizeObserver(function () { mesurerScene(); place(); }).observe(stage);
+            }
 
             function place() {
                 const vw = vwScene, mob = vw < 900;
@@ -3031,6 +3039,10 @@
             wall.position.y = (BASE + H + 1.6) / 2;
             scene.add(wall);
             const loader = new THREE.TextureLoader();
+            /* Le plus haut degré de filtrage anisotrope que la carte accepte :
+               c'est lui qui empêche les images de fourmiller quand on les
+               regarde de biais ou dans le reflet. */
+            const anisoMax = renderer.capabilities.getMaxAnisotropy();
 
             function textCanvas(text, w, h, size, align, bg) {
                 const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -3130,7 +3142,25 @@
                     }
                     const use = (tex) => { if (p.url === url) { p.mat.map = tex; p.mat.needsUpdate = true; } };
                     if (cache.has(url)) { use(cache.get(url)); return; }
-                    loader.load(url, (tex) => { tex.colorSpace = THREE.SRGBColorSpace; cover(tex); cache.set(url, tex); use(tex); });
+                    loader.load(url, (tex) => {
+                        tex.colorSpace = THREE.SRGBColorSpace;
+                        /* Les œuvres sont vues de biais, et leur reflet dans
+                           l'eau est écrasé sur quelques pixels de haut. Sans
+                           filtrage anisotrope, le dessin d'une photo détaillée
+                           est échantillonné au hasard d'une image à l'autre :
+                           ça fourmille en petits points de couleur, surtout
+                           dans les zones sombres. C'est ce qu'on prenait pour
+                           des pixels dans la brume. Le filtrage anisotrope
+                           moyenne proprement, et les mipmaps donnent au
+                           lointain une version déjà réduite de l'image. */
+                        tex.anisotropy = anisoMax;
+                        tex.generateMipmaps = true;
+                        tex.minFilter = THREE.LinearMipmapLinearFilter;
+                        tex.magFilter = THREE.LinearFilter;
+                        cover(tex);
+                        cache.set(url, tex);
+                        use(tex);
+                    });
                 });
             }
             if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {

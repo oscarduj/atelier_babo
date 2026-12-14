@@ -453,3 +453,301 @@ body.tom-hub .page-veil-root {
 }
 
 
+
+/* ============================================================
+   REPRISE — MOINS D'ÉCRAN, PLUS D'OBJET
+   La page disait beaucoup de choses qui n'en sont pas : une règle
+   graduée de 700 à 700, huit barres de niveau, un signal stable,
+   un état actif, trois étiquettes au-dessus de la vue. Tout ça
+   remplit sans rien apprendre, et noie ce qui compte vraiment :
+   la sculpture, la démarche, les sept travaux.
+   Trois décisions :
+   — une seule couleur d'accent, le cyan ; le vert, le bleu et le
+     rouge disparaissent, l'orange ne reste que sur ce qui est en
+     cours, c'est-à-dire là où il dit quelque chose ;
+   — les filets passent à un pixel et les angles restent droits ;
+   — l'objet prend toute la place du milieu, et le reste s'écarte.
+   ============================================================ */
+
+body.tom-hub {
+    --bg: #080e11;
+    --panel: #0b171b;
+    --white: #e7edeb;
+    --cyan: #86d5e8;
+    --orange: #e3a062;
+    --green: #86d5e8;          /* le vert phosphore passe au cyan */
+    --red: #e3a062;
+    --blue: #86d5e8;
+    --line: rgba(231, 237, 235, 0.14);
+    --desc-color: rgba(231, 237, 235, 0.62);
+}
+
+/* Les lectures décoratives s'en vont. */
+.hx-ruler,
+.hx-bars,
+.hx-alert,
+.hx-state,
+.hx-view-labels,
+.hx-view-hint,
+.hx-card-sig,
+.hx-card-foot { display: none; }
+
+/* Les lignes de balayage étaient très marquées : on les garde pour
+   la matière d'écran, mais à peine lisibles. */
+body.tom-hub::after { background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 3px); }
+
+/* ---------- Le cadre ---------- */
+.hx-screen { padding: 4.6rem 3vw 2rem; }
+.hx-frame {
+    gap: clamp(1rem, 2.6vh, 2rem);
+    padding: 0;
+    /* Les crochets restent, mais fins et blancs : un repère, pas un décor. */
+    background:
+        linear-gradient(var(--white), var(--white)) left top / 16px 1px no-repeat,
+        linear-gradient(var(--white), var(--white)) left top / 1px 16px no-repeat,
+        linear-gradient(var(--white), var(--white)) right top / 16px 1px no-repeat,
+        linear-gradient(var(--white), var(--white)) right top / 1px 16px no-repeat,
+        linear-gradient(var(--white), var(--white)) left bottom / 16px 1px no-repeat,
+        linear-gradient(var(--white), var(--white)) left bottom / 1px 16px no-repeat,
+        linear-gradient(var(--white), var(--white)) right bottom / 16px 1px no-repeat,
+        linear-gradient(var(--white), var(--white)) right bottom / 1px 16px no-repeat;
+}
+
+/* ---------- L'en-tête : une seule ligne, un seul filet ---------- */
+.hx-top {
+    align-items: baseline;
+    gap: clamp(1rem, 3vw, 3rem);
+    color: var(--white);
+    text-shadow: none;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    border-bottom: 1px solid var(--line);
+    padding: 0 1.2rem 0.7rem;
+    margin: 0 -0.2rem;
+}
+.hx-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+    letter-spacing: -0.03em;
+    text-transform: none;
+    color: var(--white);
+    padding: 0;
+    flex-shrink: 0;
+}
+.hx-seg {
+    flex: 0 1 auto;
+    display: block;
+    border: none;
+    padding: 0;
+    color: var(--desc-color);
+}
+.hx-seg b { color: var(--white); margin-left: 0.5em; }
+.hx-seg:first-of-type { margin-left: auto; }
+
+/* ---------- La grille : l'objet au centre, le reste en retrait ---------- */
+.hx-grid {
+    grid-template-columns: 10.5rem minmax(0, 1fr) 10.5rem;
+    gap: clamp(1.2rem, 3vw, 2.6rem);
+    padding: 0 1.2rem;
+}
+.hx-h {
+    color: var(--desc-color);
+    font-size: 0.66rem;
+    letter-spacing: 0.2em;
+    border-bottom: none;
+    padding: 0;
+    margin: 0 0 1rem;
+}
+.hx-data, .hx-axes { color: var(--white); text-shadow: none; }
+.hx-dl { gap: 0; font-size: 0.78rem; }
+.hx-dl div { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.hx-dl div.is-boxed { border: none; border-bottom: 1px solid var(--line); }
+.hx-dl dt { color: var(--desc-color); letter-spacing: 0.08em; font-size: 0.66rem; }
+.hx-dl dd { color: var(--white); }
+
+.hx-keys { margin-top: 1.6rem; gap: 0; }
+.hx-keys button {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    color: var(--white);
+    background: transparent;
+    box-shadow: none;
+    border: 1px solid var(--line);
+    padding: 0.4rem 0;
+}
+.hx-keys button + button { border-left: none; }
+.hx-keys button[aria-pressed="true"] { background: var(--white); color: #06171c; border-color: var(--white); }
+.hx-keys button[aria-pressed="false"] { box-shadow: none; color: var(--desc-color); }
+
+.hx-axes ul { gap: 0; font-size: 0.78rem; }
+.hx-axes li {
+    border: none;
+    border-bottom: 1px solid var(--line);
+    padding: 0.5rem 0;
+    gap: 0.8rem;
+}
+.hx-axes li b { border: none; color: var(--desc-color); font-size: 0.66rem; }
+.hx-axes li.is-hl { background: none; color: var(--cyan); text-shadow: none; }
+.hx-axes li.is-hl b { color: var(--cyan); }
+
+/* La vue : une surface, pas un écran de contrôle. */
+.hx-view {
+    min-height: clamp(18rem, 48vh, 30rem);
+    border: 1px solid var(--line);
+    background: radial-gradient(ellipse at 50% 55%, #0d2026 0%, #060d10 78%);
+}
+.hx-br { width: 12px; height: 12px; border-color: var(--line); }
+.hx-br-tr { right: 10px; }
+.hx-br-br { right: 10px; }
+.tn-object { width: min(92%, 38rem); height: 92%; }
+
+/* ---------- La démarche : c'est le texte qui porte, pas l'étiquette ---------- */
+.hx-log {
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+    gap: clamp(1.2rem, 3vw, 2.6rem);
+    border-top: 1px solid var(--line);
+    padding: 1.2rem 1.2rem 0;
+    margin: 0 -0.2rem;
+}
+.hx-log-label { color: var(--desc-color); font-size: 0.66rem; letter-spacing: 0.2em; }
+.hx-log p {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(0.92rem, 1.5vw, 1.08rem);
+    line-height: 1.62;
+    max-width: 62ch;
+    color: var(--white);
+}
+
+/* ---------- Les onglets ---------- */
+.hx-tabs {
+    border-bottom: none;
+    border-top: 1px solid var(--line);
+    padding: 0.9rem 1.2rem 0;
+    margin: 0 -0.2rem;
+    color: var(--white);
+    text-shadow: none;
+    gap: clamp(1rem, 2.6vw, 2.4rem);
+}
+.hx-tabs a {
+    color: var(--desc-color);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 0.2rem 0;
+}
+.hx-tabs a + a::before { content: none; }
+.hx-tabs a.is-active { border: none; color: var(--white); border-bottom: 1px solid var(--cyan); }
+.hx-tabs a:hover { background: none; color: var(--white); }
+
+/* ---------- L'index ---------- */
+.hx-index { grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.8fr); gap: clamp(1.6rem, 4vw, 3.4rem); padding: 0 1.2rem; }
+.hx-table { font-size: 0.82rem; }
+.hx-table th {
+    color: var(--desc-color);
+    border-bottom: 1px solid var(--line);
+    font-size: 0.64rem;
+    letter-spacing: 0.2em;
+    padding: 0 0.8rem 0.7rem 0;
+}
+.hx-table td { padding: 0.85rem 0.8rem 0.85rem 0; border-bottom: 1px solid var(--line); }
+/* La ligne choisie se marque par un trait, pas par un aplat. */
+.hx-table tr.is-active td { background: none; color: var(--white); }
+.hx-table tr.is-active td:first-child { box-shadow: inset 2px 0 0 var(--cyan); padding-left: 0.8rem; }
+.hx-table tr.is-active a { color: var(--cyan); }
+.td-state { color: var(--desc-color); font-size: 0.66rem; letter-spacing: 0.14em; }
+.td-state.is-live { color: var(--orange); animation: none; }
+.hx-table tr.is-active .td-state { color: var(--desc-color); }
+
+/* La fiche : un panneau à plat, sans ombre portée ni double cadre. */
+.hx-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    box-shadow: none;
+    color: var(--white);
+    padding: 1.2rem;
+}
+.hx-card-top { border-bottom: 1px solid var(--line); padding-bottom: 0.7rem; font-size: 0.64rem; letter-spacing: 0.2em; color: var(--desc-color); }
+.hx-card-label { display: none; }
+.hx-card-code {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    letter-spacing: -0.03em;
+    color: var(--white);
+    margin: 0.9rem 0 1rem;
+}
+.hx-card-body { grid-template-columns: 1fr; gap: 1rem; border: none; border-top: 1px solid var(--line); padding: 1rem 0 0; }
+.hx-card-body img { border: 1px solid var(--line); image-rendering: auto; }
+.hx-card-body dl { font-size: 0.7rem; }
+.hx-card-body dt { color: var(--desc-color); opacity: 1; letter-spacing: 0.14em; font-size: 0.62rem; }
+.hx-card-body dd { color: var(--white); }
+.hx-card-text { font-size: 0.78rem; line-height: 1.6; text-transform: none; color: var(--desc-color); min-height: 0; margin: 1rem 0 1.2rem; }
+.hx-card-open {
+    background: none;
+    color: var(--white);
+    border-bottom: 1px solid var(--cyan);
+    padding: 0 0 0.2rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+.hx-card-open:hover { background: none; color: var(--cyan); }
+
+@media (max-width: 1100px) {
+    .hx-grid { grid-template-columns: 10rem minmax(0, 1fr); }
+    .hx-axes ul { flex-direction: column; }
+}
+@media (max-width: 900px) {
+    .hx-screen { padding: 4.4rem 1rem 1.4rem; }
+    .hx-top { flex-wrap: wrap; gap: 0.4rem 1.4rem; padding: 0 0.4rem 0.7rem; }
+    .hx-seg:first-of-type { margin-left: 0; }
+    .hx-grid, .hx-index, .hx-log, .hx-tabs { padding-left: 0.4rem; padding-right: 0.4rem; }
+    .hx-log { grid-template-columns: 1fr; gap: 0.6rem; }
+}
+
+/* Deux redites en moins : la période, le nombre de travaux et le
+   nombre d'axes figurent déjà dans l'en-tête, inutile de les
+   répéter dans la colonne de gauche. Et « Syslink actif » ne dit
+   rien à personne. */
+.hx-dl div:nth-child(n + 4) { display: none; }
+#tn-index .hx-top .hx-seg:last-of-type { display: none; }
+
+/* La fiche de droite était plus haute que l'écran : la fin du texte et
+   le bouton « ouvrir la fiche » passaient sous le bord. Elle tient
+   maintenant dans la hauteur disponible — l'image se recadre, le
+   résumé s'arrête à quatre lignes, et le bouton reste toujours en bas,
+   là où on va le chercher. */
+#tn-index .hx-index { align-items: stretch; }
+.hx-card {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    max-height: 100%;
+    min-height: 0;
+}
+.hx-card-code { flex: 0 0 auto; }
+.hx-card-body { flex: 0 1 auto; min-height: 0; }
+.hx-card-body img {
+    max-height: clamp(8rem, 26vh, 16rem);
+    object-fit: cover;
+}
+.hx-card-text {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    -webkit-box-orient: vertical;
+}
+.hx-card-open { margin-top: auto; align-self: flex-start; }
+
+/* En portrait, ma reprise gardait l'index sur deux colonnes : le
+   tableau se retrouvait dans 269 px et débordait. Il reprend toute
+   la largeur, la fiche passe dessous. */
+@media (max-width: 900px) {
+    .hx-index { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+    .hx-card { max-height: none; align-self: start; order: 0; }
+    .hx-card-text { -webkit-line-clamp: none; line-clamp: none; display: block; }
+    .hx-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
